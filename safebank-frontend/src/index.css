@@ -1,0 +1,28 @@
+*{box-sizing:border-box}
+:root{
+  --bg:#0b131b;
+  --panel:#0f1821;
+  --muted:#8fbad1;
+  --white:#ffffff;
+  --border:#2a3b4c;
+  --accent:#3da7c4;
+}
+html,body,#root{height:100%}
+body{
+  margin:0;
+  font-family:system-ui, Arial, sans-serif;
+  background:var(--bg);
+  color:var(--white);                 /* <- all text white */
+}
+button,input,select{
+  padding:8px;
+  color:var(--white);
+  background:#17222d;
+  border:1px solid var(--border);
+  border-radius:6px;
+}
+button{ cursor:pointer }
+h1,h2,h3{ color:var(--white); margin:0 0 8px }
+table{ color:var(--white) }
+table th,table td{ padding:6px; border-bottom:1px solid #334756 }
+a{ color:var(--accent) }

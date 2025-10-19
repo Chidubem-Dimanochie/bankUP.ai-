@@ -10,22 +10,17 @@ export default function Home() {
   const [state, setState] = useState<any>(null);
   const [running, setRunning] = useState(false);
 
+  // Initial load
   useEffect(() => {
     getSession().then(setState);
   }, []);
+
+  // Live updates
   useEffect(() => {
-    const onUpdate = (s: any) =>
-      setState((prev: any) =>
-        prev
-          ? {
-              ...prev,
-              currentDate: s.currentDate,
-              currentPoolValue: s.currentPoolValue,
-              totalDeposits: s.totalDeposits,
-              totalUnits: s.totalUnits,
-            }
-          : prev
-      );
+    // Replace entire state so users[] (and gainPct) update in real time
+    const onUpdate = (s: any) => setState(s);
+
+    // Tick still appends the latest point for snappy chart updates
     const onTick = (t: any) =>
       setState((prev: any) =>
         prev
@@ -44,7 +39,9 @@ export default function Home() {
             }
           : prev
       );
+
     const onRunning = (r: any) => setRunning(!!r.isRunning);
+
     socket.on("state_update", onUpdate);
     socket.on("tick", onTick);
     socket.on("running", onRunning);
@@ -57,8 +54,8 @@ export default function Home() {
 
   const aiGainPct = useMemo(() => {
     if (!state || !state.totalDeposits) return 0;
-    const pv = state.currentPoolValue || 0,
-      td = state.totalDeposits || 0;
+    const pv = state.currentPoolValue || 0;
+    const td = state.totalDeposits || 0;
     return td > 0 ? ((pv - td) / td) * 100 : 0;
   }, [state]);
 
@@ -113,18 +110,21 @@ export default function Home() {
     </div>
   );
 }
+
 const section = {
   background: "#0f1821",
   border: "1px solid #2a3b4c",
   padding: 16,
   borderRadius: 10,
 } as const;
+
 const panel = {
   background: "#0f1821",
   border: "1px solid #2a3b4c",
   padding: 16,
   borderRadius: 10,
 } as const;
+
 function friendlyMonth(yyyy_mm: string) {
   if (!yyyy_mm) return "";
   const [y, m] = yyyy_mm.split("-").map(Number);

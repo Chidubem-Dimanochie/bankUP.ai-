@@ -16,18 +16,20 @@
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>SafeBank AI — Simulation Statement</h1>
-    <div class="muted">{{ session_start }} → {{ session_end }}</div>
-  </div>
+<div class="card">
+  <h1>SafeBank AI — Simulation Statement</h1>
+  <div class="muted">{{ session_start }} → {{ session_end }}</div>
+</div>
 
-  <div class="card">
-    <div class="big">Hi {{ user.name }}, here’s your result</div>
-    <p><b>Starting principal:</b> ${{ start_principal | int | string | replace(",", "") | format }}</p>
-    <p><b>Ending value:</b> ${{ ending_value | int | string | replace(",", "") | format }}</p>
-    <p><b>Total gain:</b> <span class="gain">${{ gain_dollars }} ({{ gain_pct }}%)</span></p>
-    <p class="muted">Start year: {{ user.start_year }} · Months active: {{ months_active }}</p>
-  </div>
+<div class="card">
+  <div class="big">Hi {{ user.name }}, here’s your result</div>
+  <p><b>Cash given on {{ cash_given_when }}:</b> ${{ cash_given }}</p>
+  <p><b>Total value at end (cash + portfolio):</b> ${{ ending_total_value }}</p>
+  <p><b>Starting principal (amount deposited):</b> ${{ start_principal }}</p>
+  <p><b>Total gain:</b> <span class="gain">${{ gain_dollars }} ({{ gain_pct }}%)</span></p>
+  <p class="muted">Start year: {{ user.start_year }} · Months active: {{ months_active }}</p>
+</div>
+
 
   <div class="card">
     <h2>Deposits</h2>
@@ -60,6 +62,26 @@
     </table>
     {% endif %}
   </div>
+
+    <div class="card">
+    <h2>AI Portfolio — Yearly Gain %</h2>
+    {% if ai_yearly|length == 0 %}
+        <div class="muted">No data.</div>
+    {% else %}
+    <table>
+        <thead><tr><th>Year</th><th>End Value</th><th>Gain % vs prior year</th></tr></thead>
+        <tbody>
+        {% for y in ai_yearly %}
+            <tr>
+            <td>{{ y.year }}</td>
+            <td>${{ y.end_value | round | int }}</td>
+            <td>{{ y.pct_change }}%</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    </div>
 
   <div class="card muted">
     This was a simulation demo — not financial advice. Thanks for playing!

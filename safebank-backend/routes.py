@@ -1,3 +1,5 @@
+from services.seeding import regenerate_cash_seeds_for_session
+from services.seeding import ensure_cash_seed
 from flask import Blueprint, jsonify, request, abort
 from sqlalchemy import select, delete
 import random
@@ -74,6 +76,10 @@ def add_user():
         u = User(session_id=s.id, name=name, email=email, password=password,
                  start_year=start_year, cash=cash, total_deposited=0.0, units=0.0)
         db.add(u)
+        seed_amt = ensure_cash_seed(db, s.id, u.id)  # creates if missing, or returns existing
+        u.cash = seed_amt
+        u.units = 0.0
+        u.total_deposited = 0.0
         db.commit()
 
         is_admin = (name == ADMIN_USER and password == ADMIN_PASS)
@@ -178,6 +184,7 @@ def reset_all():
         first_key = f"{SIM_START_YEAR:04d}-01"
         db.add(PortfolioHistory(session_id=s.id, date_key=first_key, portfolio_value=0.0, market_value=0.0))
 
+        regenerate_cash_seeds_for_session(db, s.id)
         db.commit()
         socketio.emit("running", {"isRunning": False})
         socketio.emit("state_update", serialize_full_state(db, s))

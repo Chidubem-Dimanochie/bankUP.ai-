@@ -5,6 +5,27 @@ from datetime import datetime
 
 class Base(DeclarativeBase): pass
 
+
+# models.py (add imports if missing)
+from sqlalchemy import (
+    Column, Integer, Float, DateTime, ForeignKey, UniqueConstraint, func
+)
+from sqlalchemy.orm import relationship
+
+# ... your existing Base/other models ...
+
+class CashSeed(Base):
+    __tablename__ = "cash_seeds"
+    id = Column(Integer, primary_key=True)
+    session_id = Column(Integer, ForeignKey("sessions.id", ondelete="CASCADE"), nullable=False)
+    user_id    = Column(Integer, ForeignKey("users.id",    ondelete="CASCADE"), nullable=False)
+    amount     = Column(Float, nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("session_id", "user_id", name="uq_cashseed_session_user"),
+    )
+
 class Session(Base):
     __tablename__ = "sessions"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)

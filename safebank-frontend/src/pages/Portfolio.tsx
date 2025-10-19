@@ -96,17 +96,29 @@ export default function Portfolio() {
     };
   }, [userId]);
 
-  const ownershipPct = useMemo(() => {
-    if (!state || !user || !state.totalUnits) return 0;
-    return (user.units / state.totalUnits) * 100;
-  }, [state, user]);
+  // ---------- Savings Account math (replaces Ownership/old actualGainPct) ----------
+  const unitVal = useMemo(() => {
+    const totalUnits = state?.totalUnits ?? 0;
+    const pool = state?.currentPoolValue ?? 0;
+    return totalUnits > 0 ? pool / totalUnits : 0;
+  }, [state?.totalUnits, state?.currentPoolValue]);
 
+  const currentValue = useMemo(
+    () => (user?.units ?? 0) * unitVal,
+    [user?.units, unitVal]
+  );
+
+  // Never show below principal (your "safe bank" display)
+  const displayValue = useMemo(
+    () => Math.max(currentValue, user?.totalDeposited ?? 0),
+    [currentValue, user?.totalDeposited]
+  );
+
+  // Show gain % even before withdrawing
   const actualGainPct = useMemo(() => {
-    if (!user) return 0;
-    const currentValue = user.currentValue || 0,
-      td = user.totalDeposited || 0;
-    return td > 0 ? ((currentValue - td) / td) * 100 : 0;
-  }, [user]);
+    const principal = user?.totalDeposited ?? 0;
+    return principal > 0 ? ((currentValue - principal) / principal) * 100 : 0;
+  }, [currentValue, user?.totalDeposited]);
 
   const [depositAmt, setDepositAmt] = useState(0);
   const [withdrawAmt, setWithdrawAmt] = useState(0);
@@ -221,13 +233,17 @@ export default function Portfolio() {
         >
           <Stat
             label="Available Cash"
-            value={`$${(user.cash || 0).toLocaleString()}`}
+            value={`$${(user.cash ?? 0).toLocaleString()}`}
           />
           <Stat
             label="Total Deposited"
-            value={`$${(user.totalDeposited || 0).toLocaleString()}`}
+            value={`$${(user.totalDeposited ?? 0).toLocaleString()}`}
           />
-          <Stat label="Ownership" value={`${ownershipPct.toFixed(2)}%`} />
+          {/* CHANGED: Ownership → Savings Account (running value) */}
+          <Stat
+            label="Savings Account"
+            value={`$${displayValue.toLocaleString()}`}
+          />
           <Stat
             label="Actual Gain"
             value={`${actualGainPct.toFixed(2)}%`}
@@ -248,7 +264,7 @@ export default function Portfolio() {
             <input
               type="range"
               min={0}
-              max={Math.floor(user.cash || 0)}
+              max={Math.floor(user.cash ?? 0)}
               value={depositAmt}
               onChange={(e) => setDepositAmt(parseInt(e.target.value))}
             />
@@ -268,9 +284,7 @@ export default function Portfolio() {
             <input
               type="range"
               min={0}
-              max={Math.floor(
-                Math.max(user.currentValue, user.totalDeposited) || 0
-              )}
+              max={Math.floor(Math.max(currentValue, user.totalDeposited ?? 0))}
               value={withdrawAmt}
               onChange={(e) => setWithdrawAmt(parseInt(e.target.value))}
             />
@@ -307,8 +321,8 @@ function Stat({
         borderRadius: 10,
       }}
     >
-      <div style={{ color: "#8fbad1" }}>{label}</div>
-      <div style={{ fontSize: 22, color: green ? "#00c853" : "#d9f0ff" }}>
+      <div style={{ color: "#d9f0ff" }}>{label}</div>
+      <div style={{ fontSize: 22, color: green ? "#00c853" : "#ffffff" }}>
         {value}
       </div>
     </div>

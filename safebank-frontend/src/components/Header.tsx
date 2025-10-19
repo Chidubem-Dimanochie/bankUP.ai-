@@ -14,18 +14,26 @@ export default function Header() {
           justifyContent: "space-between",
           padding: "12px 16px",
           background: "#1f2833",
-          color: "#d9f0ff",
+          color: "#ffffff",
           borderBottom: "1px solid #16202b",
         }}
       >
         <div style={{ fontWeight: 700 }}>📈 SafeBank AI</div>
         <nav style={{ display: "flex", gap: 10 }}>
-          <Link to="/" style={linkStyle(pathname === "/")}>
+          {/* Everyone can view Home */}
+          <Link
+            to="/"
+            style={linkStyle(pathname === "/" || pathname === "/home")}
+          >
             Home
           </Link>
+
+          {/* Portfolio (user-only; page itself handles redirect to /join if not logged in) */}
           <Link to="/portfolio" style={linkStyle(pathname === "/portfolio")}>
             My Portfolio
           </Link>
+
+          {/* QR opens login/create page (/join) */}
           <button onClick={() => setQrOpen(true)} style={btn}>
             Scan QR Code to Join
           </button>
@@ -35,6 +43,7 @@ export default function Header() {
     </>
   );
 }
+
 const btn = {
   padding: "6px 10px",
   border: "1px solid #3da7c4",
@@ -42,11 +51,12 @@ const btn = {
   color: "#08131a",
   borderRadius: 6,
 } as const;
+
 function linkStyle(active: boolean) {
   return {
     padding: "6px 10px",
     borderRadius: 6,
-    color: "#d9f0ff",
+    color: "#ffffff",
     textDecoration: "none",
     background: active ? "#0b1620" : "transparent",
     border: active ? "1px solid #2e4051" : "1px solid transparent",

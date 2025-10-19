@@ -16,6 +16,10 @@ export const deposit = (p:{userId:number;amount:number}) =>
 export const withdraw = (p:{userId:number;amount:number}) =>
   api.post("/withdraw", p).then(r=>r.data);
 
-export const resetAll = () => api.post("/reset").then(r=>r.data);
+export const resetAll = (p:{name:string;password:string}) =>
+  api.post("/reset", p).then(r=>r.data);
+
+export const respondPrompt = (p:{promptId:number; decision:"yes"|"no"}) =>
+  api.post("/prompts/respond", p).then(r=>r.data);
 
 export default api;

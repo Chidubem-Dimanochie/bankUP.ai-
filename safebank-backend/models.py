@@ -1,5 +1,7 @@
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy import String, Integer, Float, DateTime, ForeignKey, UniqueConstraint, Index, func
+from sqlalchemy import Boolean, DateTime
+from datetime import datetime
 
 class Base(DeclarativeBase): pass
 
@@ -56,3 +58,32 @@ class PortfolioHistory(Base):
     market_value: Mapped[float] = mapped_column(Float, default=0.0)
     session = relationship("Session", back_populates="history")
     __table_args__ = (UniqueConstraint("session_id", "date_key", name="uq_hist_month"),)
+
+
+class Prompt(Base):
+    __tablename__ = "prompts"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("sessions.id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    kind: Mapped[str] = mapped_column(String(20))  # 'withdraw' | 'deposit'
+    percent: Mapped[float | None] = mapped_column(Float, nullable=True)  # e.g., 0.5, 0.2 ; null for 'all cash'
+    all_cash: Mapped[bool] = mapped_column(Boolean, default=False)       # deposit all cash
+    ask_year: Mapped[int] = mapped_column(Integer)
+    ask_month: Mapped[int] = mapped_column(Integer)
+    execute_year: Mapped[int] = mapped_column(Integer)
+    execute_month: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(String(200))
+    message: Mapped[str] = mapped_column(String(400))
+    icon: Mapped[str] = mapped_column(String(64), default="🏦")
+    asked: Mapped[bool] = mapped_column(Boolean, default=False)
+    decision: Mapped[str | None] = mapped_column(String(10), nullable=True)  # 'yes' | 'no' | null
+    executed: Mapped[bool] = mapped_column(Boolean, default=False)
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("sessions.id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    date_key: Mapped[str] = mapped_column(String(7))   # 'YYYY-MM'
+    message: Mapped[str] = mapped_column(String(400))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

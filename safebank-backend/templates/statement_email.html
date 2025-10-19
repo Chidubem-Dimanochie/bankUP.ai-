@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>bankUP.ai Statement</title>
+  <style>
+    body { font-family: Arial, sans-serif; color:#111; margin:0; padding:16px; }
+    .card { border:1px solid #e2e8f0; border-radius:8px; padding:16px; margin-bottom:14px; }
+    h1 { font-size:20px; margin:0 0 8px 0; }
+    h2 { font-size:16px; margin:12px 0 6px 0; }
+    table { width:100%; border-collapse: collapse; }
+    th, td { border-bottom:1px solid #f0f4f8; padding:8px; text-align:left; font-size:14px; }
+    .muted { color:#64748b; font-size:12px; }
+    .big { font-size:24px; font-weight:700; }
+    .gain { color:#0a7f3f; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>SafeBank AI — Simulation Statement</h1>
+    <div class="muted">{{ session_start }} → {{ session_end }}</div>
+  </div>
+
+  <div class="card">
+    <div class="big">Hi {{ user.name }}, here’s your result</div>
+    <p><b>Starting principal:</b> ${{ start_principal | int | string | replace(",", "") | format }}</p>
+    <p><b>Ending value:</b> ${{ ending_value | int | string | replace(",", "") | format }}</p>
+    <p><b>Total gain:</b> <span class="gain">${{ gain_dollars }} ({{ gain_pct }}%)</span></p>
+    <p class="muted">Start year: {{ user.start_year }} · Months active: {{ months_active }}</p>
+  </div>
+
+  <div class="card">
+    <h2>Deposits</h2>
+    {% if deposits|length == 0 %}
+      <div class="muted">No deposits.</div>
+    {% else %}
+    <table>
+      <thead><tr><th>Date</th><th>Amount</th><th>Reason</th></tr></thead>
+      <tbody>
+        {% for d in deposits %}
+          <tr><td>{{ d.date_key }}</td><td>${{ d.amount }}</td><td>{{ d.reason }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Withdrawals</h2>
+    {% if withdrawals|length == 0 %}
+      <div class="muted">No withdrawals.</div>
+    {% else %}
+    <table>
+      <thead><tr><th>Date</th><th>Amount</th><th>Reason</th></tr></thead>
+      <tbody>
+        {% for w in withdrawals %}
+          <tr><td>{{ w.date_key }}</td><td>${{ w.amount }}</td><td>{{ w.reason }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+
+  <div class="card muted">
+    This was a simulation demo — not financial advice. Thanks for playing!
+  </div>
+</body>
+</html>
